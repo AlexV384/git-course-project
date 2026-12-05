@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 public final class ChronicleCli {
     private ChronicleCli() {}
@@ -32,10 +33,25 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
+                if (args.length == 1) {
+                    journal.list().forEach(System.out::println);
+                    break;
                 }
-                journal.list().forEach(System.out::println);
+                if (args.length != 3 || !args[1].equals("--limit")) {
+                    throw new IllegalArgumentException("list accepts only --limit <positive number>.");
+                }
+                int limit;
+                try {
+                    limit = Integer.parseInt(args[2]);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("--limit requires a positive integer.");
+                }
+                if (limit < 1) {
+                    throw new IllegalArgumentException("--limit requires a positive integer.");
+                }
+                List<String> entries = journal.list();
+                entries.subList(Math.max(0, entries.size() - limit), entries.size())
+                        .forEach(System.out::println);
                 break;
             case "search":
                 if (args.length != 2) {
